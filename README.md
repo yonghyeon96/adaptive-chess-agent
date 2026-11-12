@@ -1,0 +1,73 @@
+# Adaptive Chess Agent
+
+**Adaptive Deliberation in Resource-Bounded Chess: When Should an Agent Keep Searching?**
+
+ECE-GY 6263 Game Theory (Fall 2026) — Option 3+C, Computational Research + Agentic Competition.
+
+## Research question
+
+Under identical game-clock rules (30 s + 0.3 s increment, per-move cap min(5 s, remaining clock)) and a shared
+alpha-beta engine, does **best-move stability across completed iterative-deepening depths** improve game score when
+used to stop or extend search, compared with a well-calibrated clock-only policy? How does the effect vary across
+opponents?
+
+## Time policies (2 x 2 ablation on one frozen engine)
+
+| Policy      | Early stopping | Search extension |
+|-------------|:--------------:|:----------------:|
+| Clock-only  | Off            | Off              |
+| Stop-only   | On             | Off              |
+| Extend-only | Off            | On               |
+| Combined    | On             | On               |
+
+- Base budget `b0(T, I) = min(αT + βI, H(T))`, where `H(T)` is an internal hard limit below both the remaining
+  clock and the 5 s move cap.
+- Best move and stability state (stable / unstable / insufficient evidence) are updated only at **completed** depths.
+- Stable → may stop early after minimum depth and minimum elapsed budget.
+- Unstable → at most one bounded extension per move, only when `b0 < H(T)`.
+- The hard deadline always wins; an incomplete depth is never adopted as a result.
+
+## Common engine (shared by every policy)
+
+1. Iterative deepening on negamax/alpha-beta, safe interruption with board restoration, last-completed-depth result,
+   legal fallback, basic move ordering, simple evaluation.
+2. After validation: bounded quiescence with check handling, phase-blended evaluation
+   `E(s) = φ(s)·E_MG(s) + (1 − φ(s))·E_EG(s)` (material + piece-square; king safety / passed pawns if supported).
+3. Optional: transposition table. No opening book, tablebase, or learned model.
+
+## Experiments (planned)
+
+- Pilot: completed-depth distribution, fraction of moves with stability evidence, stop/extend frequency.
+- Opponents: Random/Greedy (smoke tests), supplied shallow minimax, two frozen own-engine variants.
+- Held-out test: 4 policies × 3 opponents × 20 opening families × 2 colors = 480 games, plus a 120-game
+  generous Clock-only sensitivity baseline.
+- Outcomes: score rate `(W + 0.5D) / N`, timeout rate, opponent-specific scores, move-time distributions,
+  completed depths, extension productivity; opening-family bootstrap intervals.
+
+## Repository layout
+
+| Path | Purpose |
+|---|---|
+| `workspace/` | Agent source (`TEMPLATE_agent.py`, `example_minimax.py`, and the research agent) |
+| `chess_tournament_api/` | Course-supplied Agent API — **do not modify** |
+| `chess_student_app/` | Course-supplied validator and local match runner |
+| `public_agents/` | Random / Greedy practice opponents |
+| `local_runs/` | Local match reports (git-ignored) |
+
+## Running
+
+Requires [uv](https://docs.astral.sh/uv/). Python 3.12 and `chess==1.11.2` are pinned by `.python-version` and `uv.lock`.
+
+```bash
+uv sync --frozen
+uv run python -m chess_student_app            # local web UI on 127.0.0.1
+uv run python -m chess_student_app.cli validate workspace/AGENT.py
+uv run python -m chess_student_app.cli match --agent workspace/AGENT.py --opponent greedy --games 4
+```
+
+See `README_FIRST.md` for the original starter instructions.
+
+## Submission constraints
+
+Single Python file ≤ 1 MiB, exactly one no-argument `ChessAgent` subclass, only the supplied API + standard library +
+`chess==1.11.2`; no external engines, network, subprocesses, threads, or data files. 1 vCPU, 512 MiB.

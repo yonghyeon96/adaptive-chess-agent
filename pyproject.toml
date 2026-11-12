@@ -1,0 +1,8 @@
+[project]
+name = "ecegy6263-chess-student-kit"
+version = "1.1.0"
+requires-python = ">=3.12,<3.13"
+dependencies = ["chess==1.11.2"]
+
+[tool.uv]
+package = false

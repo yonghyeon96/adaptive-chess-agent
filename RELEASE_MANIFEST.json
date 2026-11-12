@@ -1,0 +1,167 @@
+{
+  "version": "v1.1",
+  "rules_version": "1.2",
+  "api_version": "1.0",
+  "files": [
+    {
+      "path": ".python-version",
+      "bytes": 9,
+      "sha256": "cfce9ce745008429b7b1325b1e490f8e30d66e35d5ad59f84240105282eedbcb"
+    },
+    {
+      "path": "README_FIRST.md",
+      "bytes": 1689,
+      "sha256": "a77b73cf766b3e72e30ad2c690c0ce73e3bea0f9384bd6682830078b5bd6d6c6"
+    },
+    {
+      "path": "START_HERE_MACOS_LINUX.sh",
+      "bytes": 257,
+      "sha256": "2286ecddbf5b9fdd7f7601fd9e6016d7ea468ef457f6e8f7b3d5a8d37aee61f1"
+    },
+    {
+      "path": "START_HERE_WINDOWS.cmd",
+      "bytes": 438,
+      "sha256": "41b8f6ff9c36f6997a59a6705d26ccb212b802ebdcba00ff6a9bb9db8e9c597c"
+    },
+    {
+      "path": "TOOLS_AND_DEPENDENCIES.md",
+      "bytes": 589,
+      "sha256": "a2a9bc54007c4968750cce6c175c71e7d0a344b64cb72a88dc3394a1a5104566"
+    },
+    {
+      "path": "chess_student_app/__init__.py",
+      "bytes": 46,
+      "sha256": "6d77f23f0b9b74cbdab2cc4c3058ccc748496aca9d4465156f46a5203330ccbd"
+    },
+    {
+      "path": "chess_student_app/__main__.py",
+      "bytes": 52,
+      "sha256": "c97c59391a03d4704f06fc7592d32f9c346e6688c02ae1691bec8f2d2f985fe7"
+    },
+    {
+      "path": "chess_student_app/agent_process.py",
+      "bytes": 5861,
+      "sha256": "7e829388356a5cf3a10d3773bae2e4dd8731c4acf54ad67eb60d35c0caad27fd"
+    },
+    {
+      "path": "chess_student_app/cli.py",
+      "bytes": 2152,
+      "sha256": "b5b777327d4a3749ef28ec507ce0fb71d9e5195bded78e7671088b5002180b0b"
+    },
+    {
+      "path": "chess_student_app/controller.py",
+      "bytes": 13638,
+      "sha256": "8149e0c5780fb87af559c9a9d8eab5b0a514a1c572a43825927ffb852ccaf016"
+    },
+    {
+      "path": "chess_student_app/local_match.py",
+      "bytes": 3361,
+      "sha256": "5d2e068046ae456dd4b20ae71691e2fda269bb334d9deef3f8d3d7375015b5c3"
+    },
+    {
+      "path": "chess_student_app/protocol.py",
+      "bytes": 1011,
+      "sha256": "1b82b35afd35a64a8d14b2d95bc37adcabcba70e35d86d8eafb9accbdb65caf8"
+    },
+    {
+      "path": "chess_student_app/reporting.py",
+      "bytes": 23855,
+      "sha256": "4f9232efbd20315a5b573f09a3cd1c40ccf0eed883f3dae04516868a18707e61"
+    },
+    {
+      "path": "chess_student_app/server.py",
+      "bytes": 9195,
+      "sha256": "11b297b8434f2e46e114b8649f3c9499ff34f28198a21d90f31c5ca3fe89b7a9"
+    },
+    {
+      "path": "chess_student_app/static/app.js",
+      "bytes": 11728,
+      "sha256": "08f4c8921d55f00e61dafae0c80cc150db4c549a06a10db5e2f0d0b5f258b33b"
+    },
+    {
+      "path": "chess_student_app/static/index.html",
+      "bytes": 2390,
+      "sha256": "c1ab81e654559f39b8418e68530adeacaf3feabb2214bd5094912d6daf8a4d7c"
+    },
+    {
+      "path": "chess_student_app/static/style.css",
+      "bytes": 4427,
+      "sha256": "490ece6c1f657cd087ec553c0d79030a19bafba4c58e37fd57683dc34299fd17"
+    },
+    {
+      "path": "chess_student_app/validation.py",
+      "bytes": 8360,
+      "sha256": "016174a5829ac9bd5f05058f4adc03b89be7cc1660f6595294b2f24c554354af"
+    },
+    {
+      "path": "chess_student_app/worker.py",
+      "bytes": 5144,
+      "sha256": "c5f2ea9dc03fcb9a9d8fb1d294fabc000fe07baeaac4f783c295c090e11e4e07"
+    },
+    {
+      "path": "chess_tournament_api/__init__.py",
+      "bytes": 160,
+      "sha256": "741d3c134a1014ab26f6bd4aabcb072502c83c4a7a04a81c7e43848f6aa8a3b6"
+    },
+    {
+      "path": "chess_tournament_api/models.py",
+      "bytes": 2876,
+      "sha256": "6f2ce4b58995317d32446165565ed62b8110533236ecb0e234b0b6c53db1d529"
+    },
+    {
+      "path": "chess_tournament_api/version.py",
+      "bytes": 21,
+      "sha256": "1fc956a53b3f17bfeb8e582dfe8590a2e43cb4135c00d2c56cee34cbc069eb23"
+    },
+    {
+      "path": "docs/PROJECT_DESCRIPTION.pdf",
+      "bytes": 301496,
+      "sha256": "725a5c2604f05449ec63e44a3067aafbce8a1fe976ec6d5b1a863d55fba00782"
+    },
+    {
+      "path": "docs/PUBLIC_COMPETITION_RULES.md",
+      "bytes": 6087,
+      "sha256": "1fda149bda5691548c2631ff11fc2e12b64ac7ea141e5e7587e5097e652e8ec6"
+    },
+    {
+      "path": "docs/STUDENT_GUIDE.pdf",
+      "bytes": 365963,
+      "sha256": "d687ed0eafe3738bc3c7b1e4b031cfbbc407758dde985e68b528c67e0d67d159"
+    },
+    {
+      "path": "public_agents/__init__.py",
+      "bytes": 119,
+      "sha256": "27d84fae4fc7a1e85bc79d93ed1288c5652388c66aa6a52e15b6f4093cfeae55"
+    },
+    {
+      "path": "public_agents/greedy_agent.py",
+      "bytes": 1068,
+      "sha256": "7bd9b30e30f78fba888c72da237b307acf6c905c930b4437929fe0096ce36973"
+    },
+    {
+      "path": "public_agents/random_agent.py",
+      "bytes": 587,
+      "sha256": "f18fa75809515067cfed069d68e197ad5e51bcde1da4e9ae2153aa51d1700bea"
+    },
+    {
+      "path": "pyproject.toml",
+      "bytes": 158,
+      "sha256": "23277ac907725da3a2c6d62efb344f49275fe46d87e88c0439aedb1f0f3e9fe1"
+    },
+    {
+      "path": "uv.lock",
+      "bytes": 657,
+      "sha256": "abcdec5095502b4881dc7680523aef2b6560b0b56fadd59210a9d431f22d5b46"
+    },
+    {
+      "path": "workspace/TEMPLATE_agent.py",
+      "bytes": 422,
+      "sha256": "cc5a198c3d51a313e69495e07ec8374e10859f9e898fbdb636cb2edf3d6a4467"
+    },
+    {
+      "path": "workspace/example_minimax.py",
+      "bytes": 2219,
+      "sha256": "d201a4207f92dccedcad1920fb7b9257f697bc82e75573c72dd787fba8d839ec"
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Chess Agent Test Space</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Chess Agent Test Space</h1>
+    </header>
+
+    <div class="grid">
+      <section class="panel">
+        <h2>Step 1 — Add Your Agent</h2>
+        <label class="upload">Agent file (.py)<input id="file" type="file" accept=".py,text/x-python"></label>
+        <button id="upload" type="button">Add File</button>
+        <p id="upload-status" class="status" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="panel">
+        <h2>Step 2 — Choose the Agent to Test</h2>
+        <label>Agent file<select id="agent"></select></label>
+        <button id="refresh" class="secondary" type="button">Reload files</button>
+      </section>
+
+      <section class="panel">
+        <h2>Step 3 — Validate Your Agent</h2>
+        <p class="step-summary">File name · Python code · Agent setup · Test games</p>
+        <button id="validate" type="button">Run Validation</button>
+      </section>
+
+      <section class="panel">
+        <h2>Step 4 — Run Test Games</h2>
+        <label>Test opponent<select id="opponent"><option value="random">Random Test Agent</option><option value="greedy" selected>Greedy Test Agent</option></select></label>
+        <label>Number of games<input id="games" type="number" min="1" max="100" value="4"></label>
+        <button id="run" type="button">Run Games</button>
+      </section>
+    </div>
+
+    <p class="notice">Practice results only. Official results are calculated after submission.</p>
+    <p id="busy" class="busy-message" role="status" aria-live="polite"></p>
+
+    <section id="results" class="panel output-panel" aria-labelledby="results-title" aria-live="polite" hidden>
+      <h2 id="results-title">Validation Results</h2>
+      <div id="output" class="results-output"></div>
+    </section>
+
+    <section id="report-card" class="report-card" aria-labelledby="report-title" hidden>
+      <div>
+        <h2 id="report-title">Test Complete</h2>
+        <p id="report-summary"></p>
+      </div>
+      <a id="report" class="report-button" target="_blank" rel="noopener">View Game Report</a>
+    </section>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>

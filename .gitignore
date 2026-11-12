@@ -1,0 +1,17 @@
+# Private planning notes, proposal, and course-provided handouts/rules
+doc/
+
+# Python environment and caches
+.venv/
+__pycache__/
+*.py[cod]
+
+# Local match reports and experiment outputs
+local_runs/*
+!local_runs/.gitkeep
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
