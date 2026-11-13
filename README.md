@@ -29,11 +29,12 @@ opponents?
 
 ## Common engine (shared by every policy)
 
-1. Iterative deepening on negamax/alpha-beta, safe interruption with board restoration, last-completed-depth result,
-   legal fallback, basic move ordering, simple evaluation.
-2. After validation: bounded quiescence with check handling, phase-blended evaluation
-   `E(s) = φ(s)·E_MG(s) + (1 − φ(s))·E_EG(s)` (material + piece-square; king safety / passed pawns if supported).
-3. Optional: transposition table. No opening book, tablebase, or learned model.
+1. Iterative deepening on negamax/alpha-beta (PVS), safe interruption that discards incomplete depths,
+   last-completed-depth result, legal fallback.
+2. Phase-blended PeSTO evaluation `E(s) = φ(s)·E_MG(s) + (1 − φ(s))·E_EG(s)`, with φ from remaining material.
+3. Bounded quiescence (captures, queen promotions, check evasions near the horizon, delta pruning).
+4. Per-game transposition table (bounded, mate-distance corrected); TT-move, MVV-LVA, killer and history ordering.
+5. No opening book, tablebase, or learned model.
 
 ## Experiments (planned)
 
