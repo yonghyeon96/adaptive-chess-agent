@@ -1,0 +1,74 @@
+[
+ {
+  "id": "D01",
+  "family": "Ruy Lopez",
+  "san": "e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7",
+  "fen": "r1bqk2r/1pppbppp/p1n2n2/4p3/B3P3/5N2/PPPP1PPP/RNBQ1RK1 w kq - 4 6"
+ },
+ {
+  "id": "D02",
+  "family": "Sicilian Najdorf",
+  "san": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6",
+  "fen": "rnbqkb1r/1p2pppp/p2p1n2/8/3NP3/2N5/PPP2PPP/R1BQKB1R w KQkq - 0 6"
+ },
+ {
+  "id": "D03",
+  "family": "French Winawer",
+  "san": "e4 e6 d4 d5 Nc3 Bb4",
+  "fen": "rnbqk1nr/ppp2ppp/4p3/3p4/1b1PP3/2N5/PPP2PPP/R1BQKBNR w KQkq - 2 4"
+ },
+ {
+  "id": "D04",
+  "family": "Caro-Kann Advance",
+  "san": "e4 c6 d4 d5 e5 Bf5",
+  "fen": "rn1qkbnr/pp2pppp/2p5/3pPb2/3P4/8/PPP2PPP/RNBQKBNR w KQkq - 1 4"
+ },
+ {
+  "id": "D05",
+  "family": "Queen's Gambit Declined",
+  "san": "d4 d5 c4 e6 Nc3 Nf6 Bg5 Be7",
+  "fen": "rnbqk2r/ppp1bppp/4pn2/3p2B1/2PP4/2N5/PP2PPPP/R2QKBNR w KQkq - 4 5"
+ },
+ {
+  "id": "D06",
+  "family": "King's Indian Defence",
+  "san": "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O",
+  "fen": "rnbq1rk1/ppp1ppbp/3p1np1/8/2PPP3/2N2N2/PP3PPP/R1BQKB1R w KQ - 2 6"
+ },
+ {
+  "id": "D07",
+  "family": "English Reversed Sicilian",
+  "san": "c4 e5 Nc3 Nf6 g3 d5 cxd5 Nxd5",
+  "fen": "rnbqkb1r/ppp2ppp/8/3np3/8/2N3P1/PP1PPP1P/R1BQKBNR w KQkq - 0 5"
+ },
+ {
+  "id": "D08",
+  "family": "Pirc Defence",
+  "san": "e4 d6 d4 Nf6 Nc3 g6",
+  "fen": "rnbqkb1r/ppp1pp1p/3p1np1/8/3PP3/2N5/PPP2PPP/R1BQKBNR w KQkq - 0 4"
+ },
+ {
+  "id": "D09",
+  "family": "Slav Defence",
+  "san": "d4 d5 c4 c6 Nf3 Nf6 Nc3 dxc4",
+  "fen": "rnbqkb1r/pp2pppp/2p2n2/8/2pP4/2N2N2/PP2PPPP/R1BQKB1R w KQkq - 0 5"
+ },
+ {
+  "id": "D10",
+  "family": "Petrov Defence",
+  "san": "e4 e5 Nf3 Nf6 Nxe5 d6 Nf3 Nxe4",
+  "fen": "rnbqkb1r/ppp2ppp/3p4/8/4n3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 0 5"
+ },
+ {
+  "id": "D11",
+  "family": "Scandinavian Defence",
+  "san": "e4 d5 exd5 Qxd5 Nc3 Qa5",
+  "fen": "rnb1kbnr/ppp1pppp/8/q7/8/2N5/PPPP1PPP/R1BQKBNR w KQkq - 2 4"
+ },
+ {
+  "id": "D12",
+  "family": "Nimzo-Indian Defence",
+  "san": "d4 Nf6 c4 e6 Nc3 Bb4 Qc2",
+  "fen": "rnbqk2r/pppp1ppp/4pn2/8/1bPP4/2N5/PPQ1PPPP/R1B1KBNR b KQkq - 3 4"
+ }
+]

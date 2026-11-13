@@ -1,0 +1,186 @@
+{
+  "source": "workspace/ys7240.py",
+  "source_sha256": "b9fdef6fd1ec6d293abdd883c5768781ea2a06a9cffb7bf02a2d7844b1ab65d1",
+  "variants": {
+    "clock": {
+      "file": "experiments/agents/clock.py",
+      "sha256": "18c9705c9533d97cd2e868eeac3bc7ac9dfed4bba5c0b5e5725d100ade29cdda",
+      "overrides": {
+        "stop": false,
+        "extend": false,
+        "log": true
+      },
+      "config": {
+        "stop": false,
+        "extend": false,
+        "window": 2,
+        "min_depth": 3,
+        "min_frac": 0.3,
+        "ext_mult": 2.0,
+        "alpha": 0.03333333333333333,
+        "beta": 0.8,
+        "margin": 0.1,
+        "reserve_frac": 0.1,
+        "max_depth": 64,
+        "eval": "pesto",
+        "quiescence": true,
+        "log": true
+      }
+    },
+    "stop": {
+      "file": "experiments/agents/stop.py",
+      "sha256": "43c42c1b8cb99308f0b0d7a0783bf51b512c5416e2a909420d6f1bfcb06dfa68",
+      "overrides": {
+        "stop": true,
+        "extend": false,
+        "log": true
+      },
+      "config": {
+        "stop": true,
+        "extend": false,
+        "window": 2,
+        "min_depth": 3,
+        "min_frac": 0.3,
+        "ext_mult": 2.0,
+        "alpha": 0.03333333333333333,
+        "beta": 0.8,
+        "margin": 0.1,
+        "reserve_frac": 0.1,
+        "max_depth": 64,
+        "eval": "pesto",
+        "quiescence": true,
+        "log": true
+      }
+    },
+    "extend": {
+      "file": "experiments/agents/extend.py",
+      "sha256": "6f583f796938e1b5e91e153abba987285ffebed5b5960513d722f0ddffc071c3",
+      "overrides": {
+        "stop": false,
+        "extend": true,
+        "log": true
+      },
+      "config": {
+        "stop": false,
+        "extend": true,
+        "window": 2,
+        "min_depth": 3,
+        "min_frac": 0.3,
+        "ext_mult": 2.0,
+        "alpha": 0.03333333333333333,
+        "beta": 0.8,
+        "margin": 0.1,
+        "reserve_frac": 0.1,
+        "max_depth": 64,
+        "eval": "pesto",
+        "quiescence": true,
+        "log": true
+      }
+    },
+    "combined": {
+      "file": "experiments/agents/combined.py",
+      "sha256": "e6cedd6f72e1f4ad10eea1136beb63ffec8825c1ee1575c85299a72dbc8874bf",
+      "overrides": {
+        "stop": true,
+        "extend": true,
+        "log": true
+      },
+      "config": {
+        "stop": true,
+        "extend": true,
+        "window": 2,
+        "min_depth": 3,
+        "min_frac": 0.3,
+        "ext_mult": 2.0,
+        "alpha": 0.03333333333333333,
+        "beta": 0.8,
+        "margin": 0.1,
+        "reserve_frac": 0.1,
+        "max_depth": 64,
+        "eval": "pesto",
+        "quiescence": true,
+        "log": true
+      }
+    },
+    "clock_plus": {
+      "file": "experiments/agents/clock_plus.py",
+      "sha256": "530bcc7aaa077f221f38a9aa474fd157ce60e9aaf5b99728055e442fd36298e4",
+      "overrides": {
+        "stop": false,
+        "extend": false,
+        "log": true,
+        "alpha": 0.05,
+        "beta": 0.9
+      },
+      "config": {
+        "stop": false,
+        "extend": false,
+        "window": 2,
+        "min_depth": 3,
+        "min_frac": 0.3,
+        "ext_mult": 2.0,
+        "alpha": 0.05,
+        "beta": 0.9,
+        "margin": 0.1,
+        "reserve_frac": 0.1,
+        "max_depth": 64,
+        "eval": "pesto",
+        "quiescence": true,
+        "log": true
+      }
+    },
+    "opp_shallow": {
+      "file": "experiments/agents/opp_shallow.py",
+      "sha256": "5b2b873c5a643e517b69c645e8991723e8ae42d4fde9a51c2095f4d5c8db6b16",
+      "overrides": {
+        "stop": false,
+        "extend": false,
+        "log": false,
+        "max_depth": 3,
+        "quiescence": false
+      },
+      "config": {
+        "stop": false,
+        "extend": false,
+        "window": 2,
+        "min_depth": 3,
+        "min_frac": 0.3,
+        "ext_mult": 2.0,
+        "alpha": 0.03333333333333333,
+        "beta": 0.8,
+        "margin": 0.1,
+        "reserve_frac": 0.1,
+        "max_depth": 3,
+        "eval": "pesto",
+        "quiescence": false,
+        "log": false
+      }
+    },
+    "opp_material": {
+      "file": "experiments/agents/opp_material.py",
+      "sha256": "5ce18ba0222262a95119409af5cdbb72c4ea0b996c486b5f88120c1a4a3eecd1",
+      "overrides": {
+        "stop": false,
+        "extend": false,
+        "log": false,
+        "eval": "material"
+      },
+      "config": {
+        "stop": false,
+        "extend": false,
+        "window": 2,
+        "min_depth": 3,
+        "min_frac": 0.3,
+        "ext_mult": 2.0,
+        "alpha": 0.03333333333333333,
+        "beta": 0.8,
+        "margin": 0.1,
+        "reserve_frac": 0.1,
+        "max_depth": 64,
+        "eval": "material",
+        "quiescence": true,
+        "log": false
+      }
+    }
+  }
+}

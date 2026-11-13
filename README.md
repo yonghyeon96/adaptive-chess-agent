@@ -53,6 +53,11 @@ opponents?
 | `chess_tournament_api/` | Course-supplied Agent API — **do not modify** |
 | `chess_student_app/` | Course-supplied validator and local match runner |
 | `public_agents/` | Random / Greedy practice opponents |
+| `tests/` | Engine, timing, policy and tooling tests (stdlib `unittest`) |
+| `tools/` | `bench.py`, `build_variants.py`, `openings.py`, `runner.py`, `analyze.py` |
+| `experiments/agents/` | Generated policy / opponent variants + `manifest.json` (SHA-256, CONFIG) |
+| `experiments/openings/` | Pilot / dev / test opening sets (disjoint families) |
+| `experiments/runs/` | Raw experiment output (git-ignored) |
 | `local_runs/` | Local match reports (git-ignored) |
 
 ## Running
@@ -64,6 +69,15 @@ uv sync --frozen
 uv run python -m chess_student_app            # local web UI on 127.0.0.1
 uv run python -m chess_student_app.cli validate workspace/AGENT.py
 uv run python -m chess_student_app.cli match --agent workspace/AGENT.py --opponent greedy --games 4
+
+# Research workflow
+uv run python -m unittest discover -s tests
+uv run python tools/bench.py --budget 1.0
+uv run python tools/build_variants.py           # regenerate variants after any engine change
+uv run python tools/openings.py
+uv run python tools/runner.py --split dev --policies clock,stop,extend,combined \
+    --opponents minimax,opp_shallow,opp_material --workers 6 --run-id dev-01
+uv run python tools/analyze.py experiments/runs/dev-01 --out experiments/runs/dev-01/summary.md
 ```
 
 See `README_FIRST.md` for the original starter instructions.

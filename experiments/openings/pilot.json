@@ -1,0 +1,14 @@
+[
+ {
+  "id": "P01",
+  "family": "Scotch Game",
+  "san": "e4 e5 Nf3 Nc6 d4 exd4 Nxd4",
+  "fen": "r1bqkbnr/pppp1ppp/2n5/8/3NP3/8/PPP2PPP/RNBQKB1R b KQkq - 0 4"
+ },
+ {
+  "id": "P02",
+  "family": "London System",
+  "san": "d4 d5 Bf4 Nf6 e3 e6 Nf3",
+  "fen": "rnbqkb1r/ppp2ppp/4pn2/3p4/3P1B2/4PN2/PPP2PPP/RN1QKB1R b KQkq - 1 4"
+ }
+]

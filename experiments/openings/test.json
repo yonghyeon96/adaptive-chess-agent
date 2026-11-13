@@ -1,0 +1,122 @@
+[
+ {
+  "id": "T01",
+  "family": "Italian Giuoco Piano",
+  "san": "e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6",
+  "fen": "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2P2N2/PP1P1PPP/RNBQK2R w KQkq - 1 5"
+ },
+ {
+  "id": "T02",
+  "family": "Two Knights Defence",
+  "san": "e4 e5 Nf3 Nc6 Bc4 Nf6 d3 Be7",
+  "fen": "r1bqk2r/ppppbppp/2n2n2/4p3/2B1P3/3P1N2/PPP2PPP/RNBQK2R w KQkq - 1 5"
+ },
+ {
+  "id": "T03",
+  "family": "Sicilian Dragon",
+  "san": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6",
+  "fen": "rnbqkb1r/pp2pp1p/3p1np1/8/3NP3/2N5/PPP2PPP/R1BQKB1R w KQkq - 0 6"
+ },
+ {
+  "id": "T04",
+  "family": "Sicilian Taimanov",
+  "san": "e4 c5 Nf3 e6 d4 cxd4 Nxd4 Nc6",
+  "fen": "r1bqkbnr/pp1p1ppp/2n1p3/8/3NP3/8/PPP2PPP/RNBQKB1R w KQkq - 1 5"
+ },
+ {
+  "id": "T05",
+  "family": "Sicilian Alapin",
+  "san": "e4 c5 c3 Nf6 e5 Nd5 d4 cxd4",
+  "fen": "rnbqkb1r/pp1ppppp/8/3nP3/3p4/2P5/PP3PPP/RNBQKBNR w KQkq - 0 5"
+ },
+ {
+  "id": "T06",
+  "family": "French Tarrasch",
+  "san": "e4 e6 d4 d5 Nd2 c5",
+  "fen": "rnbqkbnr/pp3ppp/4p3/2pp4/3PP3/8/PPPN1PPP/R1BQKBNR w KQkq - 0 4"
+ },
+ {
+  "id": "T07",
+  "family": "French Advance",
+  "san": "e4 e6 d4 d5 e5 c5 c3 Nc6",
+  "fen": "r1bqkbnr/pp3ppp/2n1p3/2ppP3/3P4/2P5/PP3PPP/RNBQKBNR w KQkq - 1 5"
+ },
+ {
+  "id": "T08",
+  "family": "Caro-Kann Classical",
+  "san": "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5",
+  "fen": "rn1qkbnr/pp2pppp/2p5/5b2/3PN3/8/PPP2PPP/R1BQKBNR w KQkq - 1 5"
+ },
+ {
+  "id": "T09",
+  "family": "Queen's Gambit Accepted",
+  "san": "d4 d5 c4 dxc4 Nf3 Nf6 e3 e6",
+  "fen": "rnbqkb1r/ppp2ppp/4pn2/8/2pP4/4PN2/PP3PPP/RNBQKB1R w KQkq - 0 5"
+ },
+ {
+  "id": "T10",
+  "family": "Grunfeld Defence",
+  "san": "d4 Nf6 c4 g6 Nc3 d5 cxd5 Nxd5",
+  "fen": "rnbqkb1r/ppp1pp1p/6p1/3n4/3P4/2N5/PP2PPPP/R1BQKBNR w KQkq - 0 5"
+ },
+ {
+  "id": "T11",
+  "family": "Queen's Indian Defence",
+  "san": "d4 Nf6 c4 e6 Nf3 b6 g3 Bb7",
+  "fen": "rn1qkb1r/pbpp1ppp/1p2pn2/8/2PP4/5NP1/PP2PP1P/RNBQKB1R w KQkq - 1 5"
+ },
+ {
+  "id": "T12",
+  "family": "Modern Benoni",
+  "san": "d4 Nf6 c4 c5 d5 e6 Nc3 exd5 cxd5 d6",
+  "fen": "rnbqkb1r/pp3ppp/3p1n2/2pP4/8/2N5/PP2PPPP/R1BQKBNR w KQkq - 0 6"
+ },
+ {
+  "id": "T13",
+  "family": "Dutch Defence",
+  "san": "d4 f5 g3 Nf6 Bg2 e6 Nf3 Be7",
+  "fen": "rnbqk2r/ppppb1pp/4pn2/5p2/3P4/5NP1/PPP1PPBP/RNBQK2R w KQkq - 2 5"
+ },
+ {
+  "id": "T14",
+  "family": "English Symmetrical",
+  "san": "c4 c5 Nc3 Nc6 g3 g6 Bg2 Bg7",
+  "fen": "r1bqk1nr/pp1pppbp/2n3p1/2p5/2P5/2N3P1/PP1PPPBP/R1BQK1NR w KQkq - 2 5"
+ },
+ {
+  "id": "T15",
+  "family": "Reti Opening",
+  "san": "Nf3 d5 g3 Nf6 Bg2 c6 O-O Bg4",
+  "fen": "rn1qkb1r/pp2pppp/2p2n2/3p4/6b1/5NP1/PPPPPPBP/RNBQ1RK1 w kq - 2 5"
+ },
+ {
+  "id": "T16",
+  "family": "Alekhine Defence",
+  "san": "e4 Nf6 e5 Nd5 d4 d6 Nf3 Bg4",
+  "fen": "rn1qkb1r/ppp1pppp/3p4/3nP3/3P2b1/5N2/PPP2PPP/RNBQKB1R w KQkq - 2 5"
+ },
+ {
+  "id": "T17",
+  "family": "Vienna Game",
+  "san": "e4 e5 Nc3 Nf6 f4 d5 fxe5 Nxe4",
+  "fen": "rnbqkb1r/ppp2ppp/8/3pP3/4n3/2N5/PPPP2PP/R1BQKBNR w KQkq - 0 5"
+ },
+ {
+  "id": "T18",
+  "family": "Philidor Defence",
+  "san": "e4 e5 Nf3 d6 d4 Nf6 Nc3 Nbd7",
+  "fen": "r1bqkb1r/pppn1ppp/3p1n2/4p3/3PP3/2N2N2/PPP2PPP/R1BQKB1R w KQkq - 3 5"
+ },
+ {
+  "id": "T19",
+  "family": "Catalan Opening",
+  "san": "d4 Nf6 c4 e6 g3 d5 Bg2 Be7 Nf3 O-O",
+  "fen": "rnbq1rk1/ppp1bppp/4pn2/3p4/2PP4/5NP1/PP2PPBP/RNBQK2R w KQ - 4 6"
+ },
+ {
+  "id": "T20",
+  "family": "Trompowsky Attack",
+  "san": "d4 Nf6 Bg5 e6 e4 h6 Bxf6 Qxf6",
+  "fen": "rnb1kb1r/pppp1pp1/4pq1p/8/3PP3/8/PPP2PPP/RN1QKBNR w KQkq - 0 5"
+ }
+]
