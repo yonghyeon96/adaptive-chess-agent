@@ -1,10 +1,10 @@
 {
   "source": "workspace/ys7240.py",
-  "source_sha256": "b9fdef6fd1ec6d293abdd883c5768781ea2a06a9cffb7bf02a2d7844b1ab65d1",
+  "source_sha256": "acf26338d16a683ae619ec1b4020c262f30271ce896310b259f8b3854f697b94",
   "variants": {
     "clock": {
       "file": "experiments/agents/clock.py",
-      "sha256": "18c9705c9533d97cd2e868eeac3bc7ac9dfed4bba5c0b5e5725d100ade29cdda",
+      "sha256": "51b286024ecfa7e4c185e0fbd886b6e01dbba9a2112840516745372fd5309cbe",
       "overrides": {
         "stop": false,
         "extend": false,
@@ -29,7 +29,7 @@
     },
     "stop": {
       "file": "experiments/agents/stop.py",
-      "sha256": "43c42c1b8cb99308f0b0d7a0783bf51b512c5416e2a909420d6f1bfcb06dfa68",
+      "sha256": "4d3ed57bc6741d9d35bc2ba1563563e50c1b06399852b3e5e922277ea85239d6",
       "overrides": {
         "stop": true,
         "extend": false,
@@ -54,7 +54,7 @@
     },
     "extend": {
       "file": "experiments/agents/extend.py",
-      "sha256": "6f583f796938e1b5e91e153abba987285ffebed5b5960513d722f0ddffc071c3",
+      "sha256": "b1e347575aa634f05c30bee9b4926d10718b6f331c66dee5a7e38a60e76e5386",
       "overrides": {
         "stop": false,
         "extend": true,
@@ -79,7 +79,7 @@
     },
     "combined": {
       "file": "experiments/agents/combined.py",
-      "sha256": "e6cedd6f72e1f4ad10eea1136beb63ffec8825c1ee1575c85299a72dbc8874bf",
+      "sha256": "3e3fcb4660be1e20a569e6e4d464fc22e79b999902db1ca41de37fe0f8ba2a7f",
       "overrides": {
         "stop": true,
         "extend": true,
@@ -104,7 +104,7 @@
     },
     "clock_plus": {
       "file": "experiments/agents/clock_plus.py",
-      "sha256": "530bcc7aaa077f221f38a9aa474fd157ce60e9aaf5b99728055e442fd36298e4",
+      "sha256": "277e93b92be93813f42b903c6dec743103a40ab19159ad3c57d8b7c5b87c7527",
       "overrides": {
         "stop": false,
         "extend": false,
@@ -131,7 +131,7 @@
     },
     "opp_shallow": {
       "file": "experiments/agents/opp_shallow.py",
-      "sha256": "5b2b873c5a643e517b69c645e8991723e8ae42d4fde9a51c2095f4d5c8db6b16",
+      "sha256": "8caf5bc827473b47b23f96ee19b004a2a5bcaafb1a9a770d463182dc050de86a",
       "overrides": {
         "stop": false,
         "extend": false,
@@ -158,7 +158,7 @@
     },
     "opp_material": {
       "file": "experiments/agents/opp_material.py",
-      "sha256": "5ce18ba0222262a95119409af5cdbb72c4ea0b996c486b5f88120c1a4a3eecd1",
+      "sha256": "d1a65f781a9c20d22ce895978a829c6a2ad7b558cb0d0523cdd1ba76fa8a9fd3",
       "overrides": {
         "stop": false,
         "extend": false,

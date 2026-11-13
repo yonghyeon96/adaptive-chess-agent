@@ -35,6 +35,15 @@ class BuildVariantsTests(unittest.TestCase):
         with self.assertRaises(KeyError):
             build_variants.build_source(self.source, {"no_such_key": 1})
 
+    def test_check_flags_variant_definition_drift(self):
+        out = ROOT / "experiments" / "agents"
+        saved = build_variants.VARIANTS["clock"]
+        try:
+            build_variants.VARIANTS["clock"] = {**saved, "min_frac": 0.5}
+            self.assertTrue(any("overrides differ" in p for p in build_variants.check(out)))
+        finally:
+            build_variants.VARIANTS["clock"] = saved
+
     def test_values_round_trip_through_python(self):
         text = build_variants.build_source(self.source, {"alpha": 1 / 20, "eval": "material", "stop": True})
         _, block, _ = build_variants.split_config(text)

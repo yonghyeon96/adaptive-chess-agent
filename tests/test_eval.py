@@ -80,5 +80,19 @@ class SymmetryTests(unittest.TestCase):
             self.assertLessEqual(abs(M.evaluate_pesto(board) + M.evaluate_pesto(flipped)), 1, board.fen())
 
 
+class DeadDrawTests(unittest.TestCase):
+    def test_bare_kings_and_single_minor_are_zero(self):
+        for fen in ("4k3/8/8/8/8/8/8/4K3 w - - 0 1", "4k3/8/8/8/8/8/8/3NK3 w - - 0 1",
+                    "4k3/8/8/8/8/8/8/3BK3 b - - 0 1"):
+            board = chess.Board(fen)
+            self.assertTrue(board.is_insufficient_material())
+            self.assertEqual(M.evaluate_pesto(board), 0, fen)
+            self.assertEqual(M.evaluate_material(board), 0, fen)
+
+    def test_material_that_can_still_win_is_not_zeroed(self):
+        for fen in ("4k3/8/8/8/8/8/4P3/4K3 w - - 0 1", "4k3/8/8/8/8/8/8/3RK3 w - - 0 1"):
+            self.assertFalse(M.is_dead_draw(chess.Board(fen)), fen)
+
+
 if __name__ == "__main__":
     unittest.main()

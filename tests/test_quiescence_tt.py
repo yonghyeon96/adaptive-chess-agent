@@ -53,6 +53,13 @@ class QuiescenceTests(unittest.TestCase):
         move, _ = blind.search_root(board, 1, moves)
         self.assertEqual(move.uci(), "d1d5")
 
+    def test_equal_minor_trade_is_not_filtered(self):
+        # Bxc6 (bishop takes a pawn-defended knight) is an even trade that the bad-capture filter must keep.
+        board = chess.Board("4k3/1p6/2n5/8/4B3/8/8/4K3 w - - 0 1")
+        s = searcher(board)
+        s._quiesce(board, -M.INF, M.INF, 0, 0)
+        self.assertGreater(s.nodes, 1)      # Bxc6 was expanded, not pruned
+
 
 class TranspositionTableTests(unittest.TestCase):
     def test_mate_score_ply_round_trip(self):

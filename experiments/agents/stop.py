@@ -243,12 +243,19 @@ def game_phase(board: chess.Board) -> int:
     return phase if phase < PHASE_MAX else PHASE_MAX
 
 
+def is_dead_draw(board: chess.Board) -> bool:
+    """Simple insufficient material: K v K or K + one minor piece v K (cheap bitboard test)."""
+    return not (board.pawns | board.rooks | board.queens) and board.occupied.bit_count() <= 3
+
+
 def evaluate_pesto(board: chess.Board) -> int:
     """Tapered PeSTO evaluation in centipawns from the side to move's perspective.
 
     E = (phase * MG + (24 - phase) * EG) / 24, with phase from remaining
     non-pawn, non-king material (not move number).
     """
+    if is_dead_draw(board):
+        return 0
     white = board.occupied_co[chess.WHITE]
     black = board.occupied_co[chess.BLACK]
     mg = 0
@@ -279,6 +286,8 @@ def evaluate_pesto(board: chess.Board) -> int:
 
 def evaluate_material(board: chess.Board) -> int:
     """Material-only evaluation (used by the Opp-Material opponent variant)."""
+    if is_dead_draw(board):
+        return 0
     white = board.occupied_co[chess.WHITE]
     black = board.occupied_co[chess.BLACK]
     score = 0
@@ -521,8 +530,11 @@ class Searcher:
                 # Delta pruning: even winning the piece outright cannot reach alpha.
                 if stand + victim + QS_DELTA <= alpha:
                     continue
-                # Skip a higher-value piece taking a defended lower-value one.
-                if _QS_VALUE[piece_type_at(m.from_square)] > victim and is_attacked_by(them, m.to_square):
+                # Skip a higher-class piece taking a defended lower-class one (B x N stays: equal class).
+                if (
+                    _ATTACKER[piece_type_at(m.from_square)] > _VICTIM[piece_type_at(m.to_square) or chess.PAWN]
+                    and is_attacked_by(them, m.to_square)
+                ):
                     continue
                 moves.append(m)
             us = board.occupied_co[board.turn]

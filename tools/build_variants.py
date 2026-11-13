@@ -107,10 +107,14 @@ def check(out_dir: Path) -> list[str]:
     source_path = ROOT / manifest["source"]
     if sha256(source_path) != manifest["source_sha256"]:
         problems.append(f"{manifest['source']} changed since the variants were built")
+    if set(manifest["variants"]) != set(VARIANTS):
+        problems.append("variant names differ from VARIANTS in build_variants.py")
     for name, entry in manifest["variants"].items():
         path = ROOT / entry["file"]
         if not path.exists() or sha256(path) != entry["sha256"]:
             problems.append(f"{name}: file missing or hash mismatch")
+        if name in VARIANTS and json.loads(json.dumps(VARIANTS[name])) != entry["overrides"]:
+            problems.append(f"{name}: overrides differ from VARIANTS in build_variants.py")
     return problems
 
 
