@@ -55,6 +55,22 @@ class WallClockTests(unittest.TestCase):
                 self.assertIn(chess.Move.from_uci(move), chess.Board(MIDGAME).legal_moves)
                 self.assertLessEqual(elapsed, b0 + TOLERANCE)
 
+    def test_every_policy_stays_within_its_largest_budget(self):
+        saved = {k: M.CONFIG[k] for k in ("stop", "extend")}
+        self.addCleanup(M.CONFIG.update, saved)
+        for stop in (False, True):
+            for extend in (False, True):
+                M.CONFIG.update(stop=stop, extend=extend)
+                for remaining in (30.0, 2.0, 0.3):
+                    with self.subTest(stop=stop, extend=extend, remaining=remaining):
+                        agent = M.AlphaGoAgent()
+                        agent.initialize(color="white", opponent_id="o", time_control=(30.0, 0.3), seed=6)
+                        b0, hard = M.compute_budget(remaining, 0.3)
+                        cap = min(M.CONFIG["ext_mult"] * b0, hard) if extend else b0
+                        started = time.perf_counter()
+                        agent.choose_move(make_observation(MIDGAME, remaining=remaining))
+                        self.assertLessEqual(time.perf_counter() - started, cap + TOLERANCE)
+
 
 class InterruptionTests(unittest.TestCase):
     def setUp(self):
@@ -73,7 +89,7 @@ class InterruptionTests(unittest.TestCase):
         trace = M.MoveTrace(1, 30.0, 1.0, 2.0)
         agent = M.AlphaGoAgent()
         start = clock.now
-        best = agent._iterative_deepening(board, root_moves, start + 0.2, start, trace)
+        best = agent._iterative_deepening(board, root_moves, start, 0.2, 0.2, trace)
 
         completed = trace.data["d"]
         self.assertGreaterEqual(len(completed), 1)
@@ -89,7 +105,7 @@ class InterruptionTests(unittest.TestCase):
         board = chess.Board(MIDGAME)
         root_moves = M.order_moves(board, list(board.legal_moves))
         trace = M.MoveTrace(1, 30.0, 1.0, 2.0)
-        best = M.AlphaGoAgent()._iterative_deepening(board, root_moves, clock.now + 0.5, clock.now, trace)
+        best = M.AlphaGoAgent()._iterative_deepening(board, root_moves, clock.now, 0.5, 0.5, trace)
         self.assertEqual(best, root_moves[0])
         self.assertEqual(trace.data["aborted"], 1)
         self.assertEqual(trace.data["fallback"], 1)

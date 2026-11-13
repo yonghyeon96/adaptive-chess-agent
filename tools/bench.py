@@ -53,7 +53,7 @@ def main() -> int:
         root = mod.order_moves(board, list(board.legal_moves))
         trace = mod.MoveTrace(1, 30.0, args.budget, args.budget)
         start = time.perf_counter()
-        agent._iterative_deepening(board, root, start + args.budget, start, trace)
+        agent._iterative_deepening(board, root, start, args.budget, args.budget, trace)
         elapsed = time.perf_counter() - start
         done = trace.data["d"]
         nodes = done[-1][4] if done else 0

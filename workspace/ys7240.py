@@ -25,6 +25,14 @@ from chess_tournament_api import ChessAgent, GameResult, Observation
 # ── §1 CONFIG ──────────────────────────────────────────────────────────────
 # BEGIN CONFIG
 CONFIG = {
+    # Time policy = two switches: Clock-only (F, F), Stop-only (T, F),
+    # Extend-only (F, T), Combined (T, T).
+    "stop": False,          # stop early once the best move is stable
+    "extend": False,        # extend the budget once when the best move changes
+    "window": 2,            # stable = the last `window` completed depths agree
+    "min_depth": 3,         # no stability verdict below this depth
+    "min_frac": 0.3,        # early stop only after this share of b0 has elapsed
+    "ext_mult": 2.0,        # extended budget = min(ext_mult * b0, H)
     "alpha": 1 / 30,        # share of remaining clock in the base budget b0
     "beta": 0.8,            # share of the increment in the base budget b0
     "margin": 0.10,         # seconds kept for RPC/serialization overhead
@@ -553,18 +561,82 @@ def compute_budget(remaining: float, increment: float, cfg: dict = CONFIG) -> tu
     return max(0.0, base), hard
 
 
+# ── §7 Time policy ─────────────────────────────────────────────────────────
+STATE_INSUFFICIENT, STATE_STABLE, STATE_UNSTABLE = "i", "s", "u"
+
+
+class Deliberation:
+    """Decide, after each completed depth, whether to stop early or extend the budget.
+
+    Pure logic (no chess): fed the best move of every completed depth. The
+    policy is fixed by the two switches cfg["stop"] and cfg["extend"].
+      stable       depth >= min_depth and the last `window` bests agree
+      unstable     depth >= 2 and best[d] != best[d-1]
+      insufficient otherwise (keep the current budget)
+    Stop: stable and elapsed >= min_frac * b0.
+    Extend (once per move): unstable, b0 < H and elapsed < b0
+    -> budget = min(ext_mult * b0, H). With both switches on, a stable verdict
+    after an extension may still stop the move.
+    """
+
+    def __init__(self, b0: float, hard: float, cfg: dict = CONFIG) -> None:
+        self.b0 = b0
+        self.hard = hard
+        self.stop_on = bool(cfg["stop"])
+        self.extend_on = bool(cfg["extend"])
+        self.window = max(1, int(cfg["window"]))
+        self.min_depth = cfg["min_depth"]
+        self.min_frac = cfg["min_frac"]
+        self.ext_mult = cfg["ext_mult"]
+        self.budget = b0                # active budget (seconds from move start)
+        self.extended_at: int | None = None
+        self.stopped_at: int | None = None
+        self.state = STATE_INSUFFICIENT
+        self.bests: list = []
+
+    def on_depth_complete(self, depth: int, best, elapsed: float) -> bool:
+        """Record depth `depth`'s best move; return True to stop searching now."""
+        bests = self.bests
+        bests.append(best)
+        recent = bests[-self.window:]
+        if depth >= self.min_depth and len(recent) == self.window and all(m == best for m in recent):
+            self.state = STATE_STABLE
+        elif depth >= 2 and len(bests) >= 2 and bests[-2] != best:
+            self.state = STATE_UNSTABLE
+        else:
+            self.state = STATE_INSUFFICIENT
+
+        if self.stop_on and self.state == STATE_STABLE and elapsed >= self.min_frac * self.b0:
+            self.stopped_at = depth
+            return True
+        if (
+            self.extend_on
+            and self.state == STATE_UNSTABLE
+            and self.extended_at is None
+            and self.b0 < self.hard
+            and elapsed < self.b0
+        ):
+            self.budget = min(self.ext_mult * self.b0, self.hard)
+            self.extended_at = depth
+        return False
+
+
 # ── §8 Telemetry ───────────────────────────────────────────────────────────
 class MoveTrace:
-    """Per-move record of completed depths, emitted as one stdout line when logging is on."""
+    """Per-move record of completed depths, emitted as one stdout line when logging is on.
+
+    d entries: [depth, best uci, score, cumulative ms, cumulative nodes, state].
+    """
 
     def __init__(self, ply: int, remaining: float, b0: float, hard: float) -> None:
         self.data = {
             "ply": ply, "T": round(remaining, 4), "b0": round(b0, 4), "H": round(hard, 4),
-            "d": [], "aborted": None, "forced": 0, "fallback": 0, "err": None,
+            "budget": round(b0, 4), "stop": None, "ext": None,
+            "d": [], "aborted": None, "nodes": 0, "forced": 0, "fallback": 0, "err": None,
         }
 
-    def depth_done(self, depth: int, move: chess.Move, score: int, elapsed: float, nodes: int) -> None:
-        self.data["d"].append([depth, move.uci(), score, round(elapsed * 1000, 2), nodes])
+    def depth_done(self, depth: int, move: chess.Move, score: int, elapsed: float, nodes: int, state: str = "") -> None:
+        self.data["d"].append([depth, move.uci(), score, round(elapsed * 1000, 2), nodes, state])
 
     def to_line(self, used: float, move: str) -> str:
         self.data["used"] = round(used, 4)
@@ -620,7 +692,7 @@ class AlphaGoAgent(ChessAgent):
                 trace.data["fallback"] = 1
                 best = fallback
             else:
-                best = self._iterative_deepening(board, root_moves, started + b0, started, trace)
+                best = self._iterative_deepening(board, root_moves, started, b0, hard, trace)
         except Exception as exc:   # never lose a game to an unexpected engine error
             best = fallback
             if trace is not None:
@@ -637,16 +709,23 @@ class AlphaGoAgent(ChessAgent):
         self,
         board: chess.Board,
         root_moves: list[chess.Move],
-        deadline: float,
         started: float,
+        b0: float,
+        hard: float,
         trace: MoveTrace,
+        cfg: dict = CONFIG,
     ) -> chess.Move:
-        """Deepen until the deadline; only fully completed depths are adopted."""
+        """Deepen until the policy stops or the active budget runs out.
+
+        Only fully completed depths are adopted; the depth in progress when the
+        budget expires is discarded via SearchTimeout.
+        """
         self.history[:] = [h >> 1 for h in self.history]
-        searcher = Searcher(self.game_keys, deadline, self.tt, self.history)
+        delib = Deliberation(b0, hard, cfg)
+        searcher = Searcher(self.game_keys, started + delib.budget, self.tt, self.history)
         best = root_moves[0]
         trace.data["fallback"] = 1
-        for depth in range(1, CONFIG["max_depth"] + 1):
+        for depth in range(1, cfg["max_depth"] + 1):
             try:
                 move, score = searcher.search_root(board, depth, root_moves)
             except SearchTimeout:
@@ -654,13 +733,22 @@ class AlphaGoAgent(ChessAgent):
                 break
             best = move
             trace.data["fallback"] = 0
-            trace.depth_done(depth, move, score, perf_counter() - started, searcher.nodes)
+            elapsed = perf_counter() - started
+            stop = delib.on_depth_complete(depth, move, elapsed)
+            trace.depth_done(depth, move, score, elapsed, searcher.nodes, delib.state)
+            searcher.deadline = started + delib.budget   # moves only if the policy extended
             # Search the previous best first at the next depth (stable for the rest).
             root_moves = [move] + [m for m in root_moves if m != move]
+            if stop:
+                break
             if abs(score) >= MATE_BOUND:   # forced mate found (either side): deeper search is wasted
                 break
-            if perf_counter() >= deadline:
+            if perf_counter() >= searcher.deadline:
                 break
+        trace.data["budget"] = round(delib.budget, 4)
+        trace.data["stop"] = delib.stopped_at
+        trace.data["ext"] = delib.extended_at
+        trace.data["nodes"] = searcher.nodes
         return best
 
     def on_game_end(self, result: GameResult) -> None:
