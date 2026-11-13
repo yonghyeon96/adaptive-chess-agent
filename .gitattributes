@@ -1,0 +1,4 @@
+# Keep LF everywhere: variant SHA-256 hashes in experiments/agents/manifest.json depend on exact bytes.
+*.py   text eol=lf
+*.json text eol=lf
+*.md   text eol=lf
