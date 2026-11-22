@@ -180,13 +180,59 @@ def host_info() -> dict:
 def read_done(path: Path) -> set[str]:
     if not path.exists():
         return set()
-    done = set()
+    done, valid, torn = set(), [], 0
     with path.open(encoding="utf-8") as fh:
         for line in fh:
             line = line.strip()
-            if line:
-                done.add(json.loads(line)["id"])
+            if not line:
+                continue
+            try:
+                record = json.loads(line)
+            except json.JSONDecodeError:  # torn line from an interrupted write: drop it, the game is replayed
+                torn += 1
+                continue
+            if record["id"] not in done:
+                done.add(record["id"])
+                valid.append(line + "\n")
+            else:
+                torn += 1
+    if torn:   # rewrite so the next append starts on a clean line
+        tmp = path.with_suffix(".jsonl.tmp")
+        tmp.write_text("".join(valid), encoding="utf-8")
+        os.replace(tmp, path)
+        print(f"repaired {path.name}: dropped {torn} torn or duplicate line(s)")
     return done
+
+
+def clean_moves(path: Path, done: set[str]) -> int:
+    """Keep only move records of finished games, once per (id, ply); return how many were dropped.
+
+    A game's moves are written just before its games.jsonl record, so an interruption in
+    between leaves orphan move records that a resumed run would otherwise duplicate.
+    """
+    if not path.exists():
+        return 0
+    kept, seen, dropped = [], set(), 0
+    with path.open(encoding="utf-8") as fh:
+        for line in fh:
+            if not line.strip():
+                continue
+            try:
+                record = json.loads(line)
+            except json.JSONDecodeError:      # torn final line
+                dropped += 1
+                continue
+            key = (record["id"], record["ply"])
+            if record["id"] not in done or key in seen:
+                dropped += 1
+                continue
+            seen.add(key)
+            kept.append(line if line.endswith("\n") else line + "\n")
+    if dropped:
+        tmp = path.with_suffix(".jsonl.tmp")
+        tmp.write_text("".join(kept), encoding="utf-8")
+        os.replace(tmp, path)
+    return dropped
 
 
 def main() -> int:
@@ -221,30 +267,39 @@ def main() -> int:
                 "sha256": manifest["variants"][p]["sha256"]} for p in policies}
     theirs = {o: resolve_opponent(o, manifest) for o in opponents}
 
+    openings = load_split(args.split)
     run_dir = RUNS_DIR / args.run_id
     run_dir.mkdir(parents=True, exist_ok=True)
     meta = {
         "run_id": args.run_id, "split": args.split, "policies": policies, "opponents": opponents,
         "repeats": args.repeats, "workers": args.workers, "pin": args.pin,
         "manifest_source_sha256": manifest["source_sha256"],
+        # Exact identities of everything that decides a game: a resumed run must match all of them.
+        "policy_sha256": {p: ours[p]["sha256"] for p in policies},
+        "opponent_sha256": {o: theirs[o]["sha256"] for o in opponents},
+        "openings_sha256": hashlib.sha256(json.dumps(openings, sort_keys=True).encode()).hexdigest(),
         "variants": {p: manifest["variants"][p] for p in policies},
         "opponent_files": theirs, "host": host_info(),
     }
     meta_path = run_dir / "run.json"
     if meta_path.exists():
         old = json.loads(meta_path.read_text(encoding="utf-8"))
-        keys = ("split", "policies", "opponents", "repeats", "manifest_source_sha256")
-        if any(old.get(k) != meta[k] for k in keys):
-            raise SystemExit(f"{meta_path} exists with different parameters; use a new --run-id")
+        keys = ("split", "policies", "opponents", "repeats", "manifest_source_sha256",
+                "policy_sha256", "opponent_sha256", "openings_sha256")
+        changed = [k for k in keys if old.get(k) != meta[k]]
+        if changed:
+            raise SystemExit(f"{meta_path} exists with different {changed}; use a new --run-id")
     else:
         meta["created"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
         meta_path.write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
 
-    openings = load_split(args.split)
     scenarios = build_scenarios(args.split, openings, policies, opponents, args.repeats)
     random.Random(args.order_seed).shuffle(scenarios)    # interleave policies over time
     games_path, moves_path = run_dir / "games.jsonl", run_dir / "moves.jsonl"
     done = read_done(games_path)
+    dropped = clean_moves(moves_path, done)
+    if dropped:
+        print(f"removed {dropped} move records of unfinished or duplicated games from {moves_path.name}")
     pending = [s for s in scenarios if s["id"] not in done]
     if args.limit:
         pending = pending[: args.limit]

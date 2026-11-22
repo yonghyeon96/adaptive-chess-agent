@@ -53,6 +53,33 @@ class QuiescenceTests(unittest.TestCase):
         move, _ = blind.search_root(board, 1, moves)
         self.assertEqual(move.uci(), "d1d5")
 
+    def test_stalemate_is_a_draw_not_a_static_score(self):
+        # Review finding #1: Black (bare king) has no legal move and is not in check.
+        board = chess.Board("k7/2Q5/5K2/8/8/8/8/8 b - - 0 1")
+        self.assertTrue(board.is_stalemate())
+        self.assertEqual(searcher(board)._quiesce(board, -M.INF, M.INF, 1, 0), 0)
+
+    def test_depth_one_does_not_stalemate_a_won_position(self):
+        board = chess.Board("k7/2Q5/4K3/8/8/8/8/8 w - - 0 1")
+        moves = M.order_moves(board, list(board.legal_moves))
+        move, score = searcher(board).search_root(board, 1, moves)
+        board.push(move)
+        self.assertFalse(board.is_stalemate(), move.uci())
+        self.assertGreater(score, 500)
+
+    def test_static_horizon_still_sees_mate_and_stalemate(self):
+        # Review finding #2: with quiescence off (opponent variant) a depth-3 search must
+        # find Kc7 Ka7 Ra1# instead of scoring the mated leaf by material.
+        board = chess.Board("k7/8/2K5/8/8/8/8/7R w - - 0 1")
+        blind = searcher(board)
+        blind.use_quiescence = False
+        _, score = blind.search_root(board, 3, M.order_moves(board, list(board.legal_moves)))
+        self.assertEqual(score, M.MATE - 3)
+        stalemated = chess.Board("k7/2Q5/5K2/8/8/8/8/8 b - - 0 1")
+        blind = searcher(stalemated)
+        blind.use_quiescence = False
+        self.assertEqual(blind._negamax(stalemated, 0, -M.INF, M.INF, 1), 0)
+
     def test_equal_minor_trade_is_not_filtered(self):
         # Bxc6 (bishop takes a pawn-defended knight) is an even trade that the bad-capture filter must keep.
         board = chess.Board("4k3/1p6/2n5/8/4B3/8/8/4K3 w - - 0 1")

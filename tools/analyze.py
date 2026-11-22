@@ -24,8 +24,15 @@ from pathlib import Path
 def read_jsonl(path: Path) -> list[dict]:
     if not path.exists():
         return []
+    rows = []
     with path.open(encoding="utf-8") as fh:
-        return [json.loads(line) for line in fh if line.strip()]
+        for line in fh:
+            if line.strip():
+                try:
+                    rows.append(json.loads(line))
+                except json.JSONDecodeError:     # torn line from an interrupted write
+                    print(f"note: skipped an unreadable line in {path}")
+    return rows
 
 
 def load_runs(dirs: list[Path]) -> tuple[list[dict], list[dict]]:
@@ -38,7 +45,17 @@ def load_runs(dirs: list[Path]) -> tuple[list[dict], list[dict]]:
             seen.add(g["id"])
             games.append(g)
         moves.extend(read_jsonl(d / "moves.jsonl"))
-    return games, moves
+    # Count each move once, and only for finished games (an interrupted run can leave
+    # orphan or repeated move records; runner.py also cleans these on resume).
+    unique, keys = [], set()
+    for m in moves:
+        key = (m["id"], m["ply"])
+        if m["id"] in seen and key not in keys:
+            keys.add(key)
+            unique.append(m)
+    if len(unique) != len(moves):
+        print(f"note: ignored {len(moves) - len(unique)} orphan or duplicate move records")
+    return games, unique
 
 
 def fmt_rate(xs: list[float]) -> str:
@@ -60,7 +77,8 @@ def outcome_section(games: list[dict], policies: list[str], opponents: list[str]
         d = sum(g["score"] == 0.5 for g in gs)
         l = sum(g["score"] == 0 for g in gs)
         self_faults = Counter(g["termination"] for g in gs if g["fault"] == "self")
-        timeouts = self_faults.get("clock_timeout", 0)
+        # clock_timeout: clock ran out; choose_move_timeout: the 5 s callback cap was hit with clock left.
+        timeouts = self_faults.get("clock_timeout", 0) + self_faults.get("choose_move_timeout", 0)
         rows.append([p, len(gs), f"{w}/{d}/{l}", fmt_rate([g["score"] for g in gs]), timeouts,
                      sum(self_faults.values()), f"{statistics.mean(g['plies'] for g in gs):.0f}" if gs else "-",
                      f"{min((g['our_time'] for g in gs), default=0):.2f}"])

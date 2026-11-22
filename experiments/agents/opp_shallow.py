@@ -433,6 +433,9 @@ class Searcher:
         if depth <= 0:
             if self.use_quiescence:
                 return self._quiesce(board, alpha, beta, ply, 0)
+            # Static horizon (opponent variant): still score mate and stalemate correctly.
+            if not any(True for _ in board.generate_legal_moves()):
+                return -(MATE - ply) if board.is_check() else 0
             return evaluate(board)
 
         # Transposition table probe.
@@ -511,6 +514,12 @@ class Searcher:
                 return -(MATE - ply)
             best = -INF
         else:
+            # Stalemate guard before standing pat. A side with a piece other than king and pawns
+            # practically always has a legal move, so the exact test only runs in K+P endings.
+            if not (board.occupied_co[board.turn] & ~(board.pawns | board.kings)) and not any(
+                True for _ in board.generate_legal_moves()
+            ):
+                return 0
             stand = evaluate(board)
             if stand >= beta or qply >= QS_MAX_PLY:
                 return stand

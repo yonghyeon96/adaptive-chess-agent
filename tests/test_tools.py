@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import sys
 import unittest
 from pathlib import Path
@@ -96,7 +97,56 @@ class ScenarioTests(unittest.TestCase):
         self.assertEqual(len({next(iter(v)) for v in seeds.values()}), len(seeds))   # distinct across units
 
 
+class ResumeSafetyTests(unittest.TestCase):
+    """Review findings #3/#4: resumed runs must not mix or duplicate records."""
+
+    def setUp(self):
+        import tempfile
+
+        self.tmp = Path(tempfile.mkdtemp())
+
+    def tearDown(self):
+        import shutil
+
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def write(self, name, lines):
+        path = self.tmp / name
+        path.write_text("".join(lines), encoding="utf-8")
+        return path
+
+    def test_orphan_and_duplicate_moves_are_dropped(self):
+        rec = lambda gid, ply: json.dumps({"id": gid, "ply": ply, "elapsed": 0.1, "trace": None}) + "\n"
+        path = self.write("moves.jsonl", [rec("A", 1), rec("A", 3), rec("B", 1), rec("A", 1), '{"id": "A", "pl'])
+        dropped = runner.clean_moves(path, {"A"})
+        self.assertEqual(dropped, 3)            # B (unfinished), repeated A/1, torn line
+        kept = [json.loads(l) for l in path.read_text(encoding="utf-8").splitlines()]
+        self.assertEqual([(r["id"], r["ply"]) for r in kept], [("A", 1), ("A", 3)])
+
+    def test_torn_game_line_is_repaired_and_replayed(self):
+        path = self.write("games.jsonl", [json.dumps({"id": "A"}) + "\n", '{"id": "B", "res'])
+        self.assertEqual(runner.read_done(path), {"A"})
+        self.assertEqual(path.read_text(encoding="utf-8"), json.dumps({"id": "A"}) + "\n")
+
+    def test_analysis_counts_each_move_once(self):
+        run = self.tmp / "run"
+        run.mkdir()
+        (run / "games.jsonl").write_text(json.dumps({"id": "A", "policy": "clock"}) + "\n", encoding="utf-8")
+        move = json.dumps({"id": "A", "ply": 1, "elapsed": 0.1, "trace": None}) + "\n"
+        orphan = json.dumps({"id": "Z", "ply": 1, "elapsed": 0.1, "trace": None}) + "\n"
+        (run / "moves.jsonl").write_text(move + move + orphan, encoding="utf-8")
+        _, moves = analyze.load_runs([run])
+        self.assertEqual(len(moves), 1)
+
+
 class AnalyzeTests(unittest.TestCase):
+    def test_callback_cap_timeouts_are_counted(self):
+        # Review finding #5: a 5 s cap hit with clock left is reported as choose_move_timeout.
+        base = {"policy": "clock", "opponent": "o", "plies": 40, "our_time": 9.0, "score": 0.0, "fault": "self"}
+        games = [dict(base, termination="clock_timeout"), dict(base, termination="choose_move_timeout")]
+        text = analyze.outcome_section(games, ["clock"], ["o"])
+        self.assertIn("| clock | 2 | 0/0/2 | 0.000 | 2 | 2 |", text)
+
     def test_paired_difference_and_interval(self):
         games = []
         for f in range(6):
