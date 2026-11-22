@@ -48,12 +48,13 @@ class WallClockTests(unittest.TestCase):
             with self.subTest(remaining=remaining):
                 agent = M.AlphaGoAgent()
                 agent.initialize(color="white", opponent_id="o", time_control=(30.0, 0.3), seed=5)
-                b0, _ = M.compute_budget(remaining, 0.3)
+                b0, hard = M.compute_budget(remaining, 0.3)
+                cap = min(M.CONFIG["ext_mult"] * b0, hard) if M.CONFIG["extend"] else b0
                 started = time.perf_counter()
                 move = agent.choose_move(make_observation(MIDGAME, remaining=remaining))
                 elapsed = time.perf_counter() - started
                 self.assertIn(chess.Move.from_uci(move), chess.Board(MIDGAME).legal_moves)
-                self.assertLessEqual(elapsed, b0 + TOLERANCE)
+                self.assertLessEqual(elapsed, cap + TOLERANCE)
 
     def test_every_policy_stays_within_its_largest_budget(self):
         saved = {k: M.CONFIG[k] for k in ("stop", "extend")}

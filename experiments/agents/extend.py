@@ -27,8 +27,8 @@ from chess_tournament_api import ChessAgent, GameResult, Observation
 CONFIG = {
     # Time policy = two switches: Clock-only (F, F), Stop-only (T, F),
     # Extend-only (F, T), Combined (T, T).
-    "stop": False,          # stop early once the best move is stable
-    "extend": True,        # extend the budget once when the best move changes
+    "stop": False,           # stop early once the best move is stable
+    "extend": True,         # extend the budget once when the best move changes
     "window": 2,            # stable = the last `window` completed depths agree
     "min_depth": 3,         # no stability verdict below this depth
     "min_frac": 0.3,        # early stop only after this share of b0 has elapsed

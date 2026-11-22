@@ -31,9 +31,10 @@ VARIANTS: dict[str, dict] = {
     "extend":       {"stop": False, "extend": True,  "log": True},
     "combined":     {"stop": True,  "extend": True,  "log": True},
     "clock_plus":   {"stop": False, "extend": False, "log": True, "alpha": 1 / 20, "beta": 0.9},
-    # Opponents: Clock-only engine, weakened along one axis, no telemetry.
+    # Opponents: Clock-only engine, weakened along one axis (opp_self: not weakened), no telemetry.
     "opp_shallow":  {"stop": False, "extend": False, "log": False, "max_depth": 3, "quiescence": False},
     "opp_material": {"stop": False, "extend": False, "log": False, "eval": "material"},
+    "opp_self":     {"stop": False, "extend": False, "log": False},
 }
 
 

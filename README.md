@@ -39,8 +39,13 @@ opponents?
 ## Experiments (planned)
 
 - Pilot: completed-depth distribution, fraction of moves with stability evidence, stop/extend frequency.
-- Opponents: Random/Greedy (smoke tests), supplied shallow minimax, two frozen own-engine variants.
-- Held-out test: 4 policies × 3 opponents × 20 opening families × 2 colors = 480 games, plus a 120-game
+- Opponents: Random/Greedy (smoke tests), supplied shallow minimax, two weakened own-engine variants
+  (`opp_shallow`, `opp_material`), and `opp_self` (the full engine, Clock-only). `opp_self` was added after the
+  dev calibration: every policy won all 288 games against the weaker opponents, so only an equal-strength
+  opponent can separate the policies by result.
+- Submitted policy: **Combined**, chosen by a rule fixed in advance (higher dev score vs `opp_self` between
+  Clock-only and Combined; tie → Clock-only). Dev: Combined 0.667, Clock-only 0.531 (48 games each).
+- Held-out test: 4 policies × 4 opponents × 20 opening families × 2 colors = 640 games, plus a 160-game
   generous Clock-only sensitivity baseline.
 - Outcomes: score rate `(W + 0.5D) / N`, timeout rate, opponent-specific scores, move-time distributions,
   completed depths, extension productivity; opening-family bootstrap intervals.
@@ -78,6 +83,7 @@ uv run python tools/openings.py
 uv run python tools/runner.py --split dev --policies clock,stop,extend,combined \
     --opponents minimax,opp_shallow,opp_material --workers 6 --run-id dev-01
 uv run python tools/analyze.py experiments/runs/dev-01 --out experiments/runs/dev-01/summary.md
+uv run python tools/runner.py --split dev --policies clock,combined --opponents opp_self     --repeats 2 --workers 8 --run-id dev-02-self
 ```
 
 See `README_FIRST.md` for the original starter instructions.
