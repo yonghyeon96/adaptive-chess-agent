@@ -47,6 +47,14 @@ opponents?
   Clock-only and Combined; tie → Clock-only). Dev: Combined 0.667, Clock-only 0.531 (48 games each).
 - Held-out test: 4 policies × 4 opponents × 20 opening families × 2 colors = 640 games, plus a 160-game
   generous Clock-only sensitivity baseline.
+- Empirical meta-game: the four policies are treated as strategies. Policy-vs-policy games (each pair, 20 families
+  × 2 colors; pairs against Clock-only come from the `opp_self` games, 120 extra games) give a payoff matrix;
+  `analyze.py` reports best responses per opponent, dominance, Condorcet winner, non-transitive cycles and a
+  symmetric Nash equilibrium of the zero-sum form, with opening-family bootstrap.
+- Fixed-position diagnostics (`tools/diagnose.py`): 150 dev-game positions stratified by phase; every policy
+  chooses a move with the recorded clock, and a 10 s Clock-only search gives a reference depth at which each
+  choice is re-scored. Reports agreement, centipawn loss, misleading stability (stopped early on a move ≥ 50 cp
+  worse) and whether extensions moved toward the reference.
 - Outcomes: score rate `(W + 0.5D) / N`, timeout rate, opponent-specific scores, move-time distributions,
   completed depths, extension productivity; opening-family bootstrap intervals.
 
@@ -59,10 +67,11 @@ opponents?
 | `chess_student_app/` | Course-supplied validator and local match runner |
 | `public_agents/` | Random / Greedy practice opponents |
 | `tests/` | Engine, timing, policy and tooling tests (stdlib `unittest`) |
-| `tools/` | `bench.py`, `build_variants.py`, `openings.py`, `runner.py`, `analyze.py` |
+| `tools/` | `bench.py`, `build_variants.py`, `openings.py`, `runner.py`, `analyze.py`, `diagnose.py` |
 | `experiments/agents/` | Generated policy / opponent variants + `manifest.json` (SHA-256, CONFIG) |
 | `experiments/openings/` | Pilot / dev / test opening sets (disjoint families) |
 | `experiments/runs/` | Raw experiment output (git-ignored) |
+| `experiments/diagnostics/` | Fixed-position diagnostic output (git-ignored) |
 | `local_runs/` | Local match reports (git-ignored) |
 
 ## Running
@@ -83,7 +92,20 @@ uv run python tools/openings.py
 uv run python tools/runner.py --split dev --policies clock,stop,extend,combined \
     --opponents minimax,opp_shallow,opp_material --workers 6 --run-id dev-01
 uv run python tools/analyze.py experiments/runs/dev-01 --out experiments/runs/dev-01/summary.md
-uv run python tools/runner.py --split dev --policies clock,combined --opponents opp_self     --repeats 2 --workers 8 --run-id dev-02-self
+uv run python tools/runner.py --split dev --policies clock,combined --opponents opp_self \
+    --repeats 2 --workers 8 --run-id dev-02-self
+
+# Held-out evaluation (frozen protocol)
+uv run python tools/runner.py --split test --policies clock,stop,extend,combined,clock_plus \
+    --opponents minimax,opp_shallow,opp_material,opp_self --workers 8 --run-id test-main
+uv run python tools/runner.py --split test --policies stop --opponents extend,combined --workers 8 --run-id test-meta-stop
+uv run python tools/runner.py --split test --policies extend --opponents combined --workers 8 --run-id test-meta-extend
+uv run python tools/analyze.py experiments/runs/test-main experiments/runs/test-meta-stop \
+    experiments/runs/test-meta-extend --out experiments/runs/test-main/summary.md
+uv run python tools/diagnose.py sample --runs experiments/runs/dev-02-self --n 150 --seed 1 \
+    --out experiments/diagnostics/diag-01
+uv run python tools/diagnose.py run experiments/diagnostics/diag-01 --ref-budget 10 --workers 8
+uv run python tools/diagnose.py report experiments/diagnostics/diag-01 --out experiments/diagnostics/diag-01/summary.md
 ```
 
 See `README_FIRST.md` for the original starter instructions.

@@ -15,6 +15,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 import analyze  # noqa: E402
 import build_variants  # noqa: E402
+import diagnose  # noqa: E402
 import openings  # noqa: E402
 import runner  # noqa: E402
 
@@ -158,6 +159,52 @@ class AnalyzeTests(unittest.TestCase):
         self.assertIn("+0.500", text)
         self.assertIn("[+0.500, +0.500]", text)
         self.assertIn("12/0/0", text)
+
+
+class MetaGameTests(unittest.TestCase):
+    """Professor feedback (1): policies as strategies in an empirical meta-game."""
+
+    def test_equilibrium_of_rock_paper_scissors_is_uniform(self):
+        a = [[0, -1, 1], [1, 0, -1], [-1, 1, 0]]
+        for x in analyze.symmetric_equilibrium(a):
+            self.assertAlmostEqual(x, 1 / 3, places=6)
+
+    def test_equilibrium_with_a_dominant_strategy_is_pure(self):
+        a = [[0, -0.2, -0.1], [0.2, 0, 0.05], [0.1, -0.05, 0]]
+        self.assertEqual([round(x, 6) for x in analyze.symmetric_equilibrium(a)], [0, 1, 0])
+
+    def test_section_reports_cycle_and_opp_self_counts_as_clock(self):
+        games = []
+        # clock > stop > extend > clock, each pairing 3/4; opp_self games are Clock-only mirrors.
+        for policy, opponent in (("clock", "stop"), ("stop", "extend"), ("extend", "opp_self")):
+            for f in range(4):
+                games.append({"policy": policy, "opponent": opponent, "family": f"F{f}", "score": 1.0 if f else 0.0})
+        games.append({"policy": "clock", "opponent": "opp_self", "family": "F0", "score": 0.5})
+        text = analyze.metagame_section(games, ["clock", "stop", "extend"], 200, 1)
+        self.assertIn("clock > stop > extend > clock", text)
+        self.assertIn("Condorcet winner (beats every other policy head-to-head): none", text)
+        self.assertIn("| clock | 0.500 (1) | 0.750 (4) | 0.250 (4) |", text)
+
+
+class DiagnosticsTests(unittest.TestCase):
+    def test_loss_is_capped_and_zero_for_the_reference_move(self):
+        ref = {"move": "e2e4", "score": 30, "scores": {"e2e4": 30, "d2d4": 10, "a2a3": -99990, "h2h3": None},
+               "mate_bound": 99000}
+        self.assertEqual(diagnose.loss_of(ref, "e2e4"), 0)
+        self.assertEqual(diagnose.loss_of(ref, "d2d4"), 20)
+        self.assertEqual(diagnose.loss_of(ref, "a2a3"), diagnose.LOSS_CAP)
+        self.assertIsNone(diagnose.loss_of(ref, "h2h3"))
+
+    def test_every_policy_sees_the_same_position_and_the_reference_scores_all_choices(self):
+        fen = "r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4"
+        pos = {"pid": "t@1", "fen": fen, "start_fen": fen, "history": [], "T": 1.5, "inc": 0.3,
+               "phase": "middlegame", "color": "white", "ply": 1}
+        out = diagnose.analyse(pos, ["clock", "combined"], 0.3)
+        self.assertEqual(set(out["policies"]), {"clock", "combined"})
+        for choice in out["policies"].values():
+            self.assertIn(chess.Move.from_uci(choice["move"]), chess.Board(fen).legal_moves)
+            self.assertIn(choice["move"], out["ref"]["scores"])
+        self.assertEqual(diagnose.loss_of(out["ref"], out["ref"]["move"]), 0)
 
 
 if __name__ == "__main__":
