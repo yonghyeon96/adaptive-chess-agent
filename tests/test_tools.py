@@ -204,7 +204,25 @@ class DiagnosticsTests(unittest.TestCase):
         for choice in out["policies"].values():
             self.assertIn(chess.Move.from_uci(choice["move"]), chess.Board(fen).legal_moves)
             self.assertIn(choice["move"], out["ref"]["scores"])
+        self.assertEqual(out["ref"]["rescore"], "independent")
+        self.assertEqual(out["ref"]["score"], out["ref"]["scores"][out["ref"]["move"]])
         self.assertEqual(diagnose.loss_of(out["ref"], out["ref"]["move"]), 0)
+
+    def test_independent_rescore_does_not_depend_on_earlier_searches(self):
+        fen = "r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4"
+        keys = {chess.Board(fen)._transposition_key()}
+        first = diagnose.rescore(fen, keys, 4, "e1g1")
+        diagnose.rescore(fen, keys, 5, "f3g5")          # a deeper search of another move in between
+        self.assertIsNotNone(first)
+        self.assertEqual(diagnose.rescore(fen, keys, 4, "e1g1"), first)
+
+    def test_mate_distance_only_losses_are_flagged_separately(self):
+        ref = {"score": -99992, "scores": {"g5g4": -99992, "g5h6": -99994, "a2a3": -40}, "mate_bound": 99000}
+        self.assertEqual(diagnose.loss_of(ref, "g5h6"), diagnose.LOSS_CAP)
+        self.assertTrue(diagnose._mate_distance_only(ref, "g5h6"))
+        self.assertFalse(diagnose._mate_distance_only(ref, "a2a3"))
+        win = {"score": 99995, "scores": {"a": 99995, "b": 120}, "mate_bound": 99000}
+        self.assertFalse(diagnose._mate_distance_only(win, "b"))   # a missed mate changes the result
 
 
 if __name__ == "__main__":

@@ -52,9 +52,11 @@ opponents?
   `analyze.py` reports best responses per opponent, dominance, Condorcet winner, non-transitive cycles and a
   symmetric Nash equilibrium of the zero-sum form, with opening-family bootstrap.
 - Fixed-position diagnostics (`tools/diagnose.py`): 150 dev-game positions stratified by phase; every policy
-  chooses a move with the recorded clock, and a 10 s Clock-only search gives a reference depth at which each
-  choice is re-scored. Reports agreement, centipawn loss, misleading stability (stopped early on a move ≥ 50 cp
-  worse) and whether extensions moved toward the reference.
+  chooses a move with the recorded clock, and a 10 s Clock-only search gives a reference depth D; every candidate
+  (the reference move included) is then searched on its own to depth D from an empty transposition table.
+  Reports agreement, centipawn loss, misleading stability (stopped early on a move ≥ 50 cp worse) and extension
+  outcomes against Clock-only on the same positions. `diag-02` re-scores the `diag-01` choices this way
+  (`diag-01` reused the reference search's table).
 - Outcomes: score rate `(W + 0.5D) / N`, timeout rate, opponent-specific scores, move-time distributions,
   completed depths, extension productivity; opening-family bootstrap intervals.
 
@@ -106,6 +108,8 @@ uv run python tools/diagnose.py sample --runs experiments/runs/dev-02-self --n 1
     --out experiments/diagnostics/diag-01
 uv run python tools/diagnose.py run experiments/diagnostics/diag-01 --ref-budget 10 --workers 8
 uv run python tools/diagnose.py report experiments/diagnostics/diag-01 --out experiments/diagnostics/diag-01/summary.md
+uv run python tools/diagnose.py rescore experiments/diagnostics/diag-01 --out experiments/diagnostics/diag-02 --workers 8
+uv run python tools/diagnose.py report experiments/diagnostics/diag-02 --out experiments/diagnostics/diag-02/summary.md
 ```
 
 See `README_FIRST.md` for the original starter instructions.
