@@ -97,7 +97,7 @@ used to predict them.
 | `chess_student_app/` | Course-supplied validator and local match runner |
 | `public_agents/` | Random / Greedy practice opponents |
 | `tests/` | Engine, timing, policy and tooling tests (stdlib `unittest`) |
-| `tools/` | `bench.py`, `build_variants.py`, `openings.py`, `runner.py`, `analyze.py`, `diagnose.py` |
+| `tools/` | `bench.py`, `build_variants.py`, `openings.py`, `runner.py`, `analyze.py`, `diagnose.py`, `figures.py` (report figures) |
 | `experiments/agents/` | Generated policy / opponent variants + `manifest.json` (SHA-256, CONFIG) |
 | `experiments/openings/` | Pilot / dev / test opening sets (disjoint families) |
 | `experiments/runs/` | Raw experiment output (git-ignored) |
@@ -138,6 +138,9 @@ uv run python tools/diagnose.py run experiments/diagnostics/diag-01 --ref-budget
 uv run python tools/diagnose.py report experiments/diagnostics/diag-01 --out experiments/diagnostics/diag-01/summary.md
 uv run python tools/diagnose.py rescore experiments/diagnostics/diag-01 --out experiments/diagnostics/diag-02 --workers 8
 uv run python tools/diagnose.py report experiments/diagnostics/diag-02 --out experiments/diagnostics/diag-02/summary.md
+
+# Report figures (matplotlib is pulled in for this command only)
+uv run --with matplotlib python tools/figures.py --out <figures dir>
 ```
 
 See `README_FIRST.md` for the original starter instructions.
