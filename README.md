@@ -32,11 +32,15 @@ opponents?
 1. Iterative deepening on negamax/alpha-beta (PVS), safe interruption that discards incomplete depths,
    last-completed-depth result, legal fallback.
 2. Phase-blended PeSTO evaluation `E(s) = φ(s)·E_MG(s) + (1 − φ(s))·E_EG(s)`, with φ from remaining material.
+   The piece values and piece-square tables are the published PeSTO tables (Ronald Friederich), which their author
+   fitted to game positions offline (Texel tuning); they were not designed by hand for this project. See
+   [Official competition result](#official-competition-result).
 3. Bounded quiescence (captures, queen promotions, check evasions near the horizon, delta pruning).
 4. Per-game transposition table (bounded, mate-distance corrected); TT-move, MVV-LVA, killer and history ordering.
-5. No opening book, tablebase, or learned model.
+5. No opening book, tablebase, or model trained in this project. The PeSTO tables above are, however, externally
+   tuned evaluation weights.
 
-## Experiments (planned)
+## Experiments
 
 - Pilot: completed-depth distribution, fraction of moves with stability evidence, stop/extend frequency.
 - Opponents: Random/Greedy (smoke tests), supplied shallow minimax, two weakened own-engine variants
@@ -59,6 +63,30 @@ opponents?
   (`diag-01` reused the reference search's table).
 - Outcomes: score rate `(W + 0.5D) / N`, timeout rate, opponent-specific scores, move-time distributions,
   completed depths, extension productivity; opening-family bootstrap intervals.
+
+## Official competition result
+
+The submitted agent (`workspace/ys7240.py`, Combined policy, tag `submission-v1`, listed as **AlphaGo**) is the
+engine evaluated in the local experiments above; the file has not changed since the policy was chosen.
+
+| Measure | Value |
+|---|---|
+| Hidden Benchmark B | 93.75 (30 of 32 points) |
+| Student League R | 54.375 (43.5 of 80 points against 20 other agents) |
+| Q = 0.5·B + 0.5·R | 74.06 |
+| Games (benchmark + league) | 69 W / 9 D / 34 L |
+| Original rank / final rank | 10 / 15 of 21 (league stage only; the top 8 seeds entered the playoffs) |
+
+**Rule compliance.** The course clarified that offline-trained or data-fitted evaluation and move-selection weights
+are not allowed in the official competition, even when embedded in the source file; hand-designed piece-square
+tables and parameter tuning are allowed. Because the engine uses the published PeSTO tables, which were fitted to
+data by their author, the course staff applied a five-place ranking penalty; the match results were not changed.
+The penalty concerns the official ranking only. All four time policies share the same evaluation, so the controlled
+policy comparisons in this repository are unaffected, but the engine's absolute strength includes the PeSTO tables'
+contribution. Replacing them with hand-designed tables is left as future work.
+
+The official results are reported separately from the local controlled evidence; the local experiments were not
+used to predict them.
 
 ## Repository layout
 
@@ -118,3 +146,5 @@ See `README_FIRST.md` for the original starter instructions.
 
 Single Python file ≤ 1 MiB, exactly one no-argument `ChessAgent` subclass, only the supplied API + standard library +
 `chess==1.11.2`; no external engines, network, subprocesses, threads, or data files. 1 vCPU, 512 MiB.
+Course clarification: no offline-trained or data-fitted evaluation or move-selection weights, even when written into
+the source; learning during a matchup is allowed if memory resets before each new matchup.
