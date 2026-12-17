@@ -421,6 +421,98 @@ def mechanism_section(games: list[dict], moves: list[dict], policies: list[str])
     return "\n\n".join(parts)
 
 
+AGENTS_MANIFEST = Path(__file__).resolve().parents[1] / "experiments" / "agents" / "manifest.json"
+DEFAULT_STOP_RULE = {"window": 2, "min_depth": 3, "min_frac": 0.3}
+
+
+def stop_rule() -> dict:
+    """The early-stop parameters of the Stop-only variant, as frozen in the manifest."""
+    try:
+        cfg = json.loads(AGENTS_MANIFEST.read_text(encoding="utf-8"))["variants"]["stop"]["config"]
+        return {k: cfg[k] for k in DEFAULT_STOP_RULE}
+    except (OSError, KeyError, ValueError):
+        return dict(DEFAULT_STOP_RULE)
+
+
+def stop_rule_fires_at(d: list, b0: float, window: int, min_depth: int, min_frac: float) -> int | None:
+    """Index of the first completed depth at which the early-stop rule would fire, or None.
+
+    Same test as Deliberation.on_depth_complete: depth >= min_depth, the last `window` completed
+    depths share the best move, and elapsed >= min_frac * b0 (trace times are in ms).
+    """
+    for i, e in enumerate(d):
+        recent = d[max(0, i - window + 1): i + 1]
+        if (e[0] >= min_depth and len(recent) == window and all(r[1] == e[1] for r in recent)
+                and e[3] / 1000 >= min_frac * b0):
+            return i
+    return None
+
+
+def stop_rule_section(games: list[dict], moves: list[dict], rule: dict) -> str:
+    """Why early stopping costs little: replay the stop rule on Clock-only traces of the same games,
+    and project the next depth's cost at the points where Stop-only actually stopped."""
+    policy_of = {g["id"]: g["policy"] for g in games}
+    traces = defaultdict(list)
+    for m in moves:
+        t = m.get("trace")
+        p = policy_of.get(m["id"])
+        if p and t and t.get("d") and not t["forced"] and t["b0"] > 0:
+            traces[p].append(t)
+    parts = ["## Early-stop rule: counterfactual on Clock-only moves "
+             f"(window {rule['window']}, min depth {rule['min_depth']}, min elapsed {rule['min_frac']} b0)"]
+    clock = traces.get("clock", [])
+    if clock:
+        pairs = same = 0
+        for t in clock:
+            for a, b in zip(t["d"], t["d"][1:]):
+                if b[0] >= rule["min_depth"]:
+                    pairs += 1
+                    same += a[1] == b[1]
+        aborted = sum(t["aborted"] is not None for t in clock)
+        discarded = [(t["used"] - t["d"][-1][3] / 1000) / t["used"] for t in clock if t.get("used")]
+        fired, deeper, changed, frac = 0, 0, 0, []
+        for t in clock:
+            k = stop_rule_fires_at(t["d"], t["b0"], **rule)
+            if k is None:
+                continue
+            fired += 1
+            frac.append(t["d"][k][3] / 1000 / t["b0"])
+            if k < len(t["d"]) - 1:
+                deeper += 1
+                changed += t["d"][-1][1] != t["d"][k][1]
+        rows = [
+            ["searched Clock-only moves", len(clock)],
+            [f"consecutive completed depths (>= {rule['min_depth']}) with the same best move",
+             f"{100 * same / pairs:.1f}%" if pairs else "-"],
+            ["moves ending in an aborted (discarded) depth", f"{100 * aborted / len(clock):.1f}%"],
+            ["share of move time spent in the discarded depth (mean)",
+             f"{100 * statistics.mean(discarded):.1f}%" if discarded else "-"],
+            ["moves on which the stop rule would fire", f"{100 * fired / len(clock):.1f}%"],
+        ]
+        if fired:
+            rows += [["elapsed / b0 when it fires (median)", f"{statistics.median(frac):.2f}"],
+                     ["... Clock-only then completed a deeper depth", f"{100 * deeper / fired:.1f}%"],
+                     ["... and its final move differs from the move at the stop point",
+                      f"{100 * changed / fired:.1f}%"]]
+        parts.append(table(["measure", "value"], rows))
+    stopped = [t for t in traces.get("stop", []) if t.get("stop") and len(t["d"]) >= 2]
+    if stopped:
+        ratios, fits = [], 0
+        for t in stopped:
+            d = t["d"]
+            t1, t0 = d[-1][3] / 1000, max(d[-2][3] / 1000, 1e-4)
+            prev = d[-3][3] / 1000 if len(d) >= 3 else 0.0
+            r = (t1 - t0) / max(t0 - prev, 1e-4)        # growth of the per-depth search time
+            ratios.append(r)
+            fits += t1 + r * (t1 - t0) <= t["b0"]
+        n = len(traces["stop"])
+        parts.append(table(["Stop-only: stopped moves", "per-depth time growth (median)",
+                            "next depth projected to finish within b0"],
+                           [[f"{len(stopped)}/{n} = {100 * len(stopped) / n:.1f}%", f"{statistics.median(ratios):.1f}x",
+                             f"{100 * fits / len(stopped):.1f}%"]]))
+    return "\n\n".join(parts)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("runs", nargs="+", type=Path)
@@ -452,6 +544,8 @@ def main() -> int:
     sections.append(metagame_section(all_games, policies, args.bootstrap, args.seed))
     if games:
         sections.append(mechanism_section(games, moves, policies))
+        if any(g["policy"] == "clock" for g in games):
+            sections.append(stop_rule_section(games, moves, stop_rule()))
     text = "\n\n".join(sections) + "\n"
     print(text)
     if args.out:

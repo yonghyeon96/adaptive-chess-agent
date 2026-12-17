@@ -161,6 +161,28 @@ class AnalyzeTests(unittest.TestCase):
         self.assertIn("12/0/0", text)
 
 
+class StopRuleReplayTests(unittest.TestCase):
+    def test_replay_matches_the_engine_deliberation(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("agent_for_replay", AGENT_PATH)
+        agent = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(agent)
+        rule = analyze.DEFAULT_STOP_RULE
+        cfg = dict(agent.CONFIG, stop=True, extend=False, **rule)
+        rng = __import__("random").Random(3)
+        for _ in range(300):
+            b0, elapsed, d = 1.0, 0.0, []
+            for depth in range(1, rng.randint(2, 9)):
+                elapsed += rng.uniform(0.005, 0.4)
+                d.append([depth, rng.choice("ab"), 0, elapsed * 1000, 0, "-"])
+            delib = agent.Deliberation(b0, 4.0, cfg)
+            engine = next((i for i, e in enumerate(d) if delib.on_depth_complete(e[0], e[1], e[3] / 1000)), None)
+            self.assertEqual(analyze.stop_rule_fires_at(d, b0, **rule), engine)
+
+    def test_frozen_stop_rule_is_read_from_the_manifest(self):
+        self.assertEqual(analyze.stop_rule(), {"window": 2, "min_depth": 3, "min_frac": 0.3})
+
+
 class MetaGameTests(unittest.TestCase):
     """Professor feedback (1): policies as strategies in an empirical meta-game."""
 
